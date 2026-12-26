@@ -55,10 +55,12 @@ class MessageStore:
             raise
 
     def heartbeat(self, agent):
+        self._load()  # other processes may have written since startup
         self.agents[agent] = time.time()
         self._save()
 
     def post_message(self, from_, to="*", text=""):
+        self._load()  # other processes may have written since startup
         if not isinstance(from_, str) or not from_.strip():
             raise ValueError("'from' is required")
         if not isinstance(to, str) or not to.strip():
@@ -72,6 +74,7 @@ class MessageStore:
         return dict(msg)
 
     def read_messages(self, agent, since=0, limit=50):
+        self._load()  # other processes may have written since startup
         result = [
             dict(m)
             for m in self.messages
@@ -82,4 +85,5 @@ class MessageStore:
         return result
 
     def list_agents(self):
+        self._load()  # other processes may have written since startup
         return list(self.agents.keys())
